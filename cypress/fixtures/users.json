@@ -1,0 +1,4 @@
+{
+  "valid": { "email": "alice@test.com", "password": "Passw0rd!" },
+  "invalid": { "email": "alice@test.com", "password": "wrong" }
+}

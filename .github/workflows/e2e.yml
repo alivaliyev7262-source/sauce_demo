@@ -1,0 +1,38 @@
+# .github/workflows/e2e.yml
+name: E2E
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+jobs:
+  cypress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: 'npm' }
+      - run: npm ci
+
+      # Uygulamayı başlat
+      - run: npm run build --if-present
+      - run: npm run start:test &
+      - run: npx wait-on http://localhost:3000
+
+      # Cypress
+      - run: npx cypress run --browser chrome --reporter cypress-mochawesome-reporter
+        env:
+          CYPRESS_ADMIN_USER: ${{ secrets.CYPRESS_ADMIN_USER }}
+          CYPRESS_ADMIN_PASS: ${{ secrets.CYPRESS_ADMIN_PASS }}
+
+      # Raporlar ve videolar
+      - run: npx mochawesome-merge cypress/reports/*.json > mochawesome.json || true
+      - run: npx marge mochawesome.json -f index -o mochawesome-report || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cypress-artifacts
+          path: |
+            cypress/videos/**
+            cypress/screenshots/**
+            mochawesome-report/**
+            cypress/results/**

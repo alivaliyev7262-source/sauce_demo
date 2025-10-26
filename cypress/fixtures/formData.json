@@ -1,0 +1,13 @@
+{
+  "valid": {
+    "name": "Ahmet Yılmaz",
+    "email": "ahmet@example.com",
+    "age": 25,
+    "country": "TR"
+  },
+  "invalid": {
+    "name": "",
+    "email": "not-an-email",
+    "age": 12
+  }
+}
